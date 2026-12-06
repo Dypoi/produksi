@@ -54,6 +54,7 @@ import {
 } from "./gitUpdate.mjs";
 import { getSystemHealth } from "./system.mjs";
 import { getPublicSettings, savePublicSettings } from "./settings.mjs";
+import { seedExampleProject } from "./exampleProject.mjs";
 
 ensureDirs();
 ensureQueueStarted();
@@ -159,6 +160,10 @@ app.get(
 // ---------------------------------------------------------------- Projects CRUD
 app.get("/api/projects", asyncRoute(async (_req, res) => res.json(await listProjects())));
 app.post("/api/projects", asyncRoute(async (req, res) => res.status(201).json(await createProject(req.body || {}))));
+app.post(
+  "/api/projects/seed-example",
+  asyncRoute(async (_req, res) => res.status(201).json(await seedExampleProject())),
+);
 app.get("/api/projects/:id", asyncRoute(async (req, res) => res.json(await serializeProject(await getProject(req.params.id)))));
 app.patch("/api/projects/:id", asyncRoute(async (req, res) => res.json(await updateProject(req.params.id, req.body || {}))));
 app.post("/api/projects/:id/duplicate", asyncRoute(async (req, res) => res.status(201).json(await duplicateProject(req.params.id))));

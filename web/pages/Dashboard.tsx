@@ -55,6 +55,21 @@ export const Dashboard: React.FC<Props> = ({
   const { notify } = useToast();
   const [deleteTarget, setDeleteTarget] = useState<ProjectSummary | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [seeding, setSeeding] = useState(false);
+
+  const handleSeedExample = async () => {
+    setSeeding(true);
+    try {
+      const p = await api.seedExampleProject();
+      notify(`Project contoh "${p.title}" berhasil dimuat!`, "success");
+      onRefresh();
+      window.location.hash = `#/studio/${encodeURIComponent(p.id)}/1`;
+    } catch (e: any) {
+      notify(e.message, "error");
+    } finally {
+      setSeeding(false);
+    }
+  };
 
   const activeJobs = jobs.filter((j) =>
     ["queued", "preparing", "audio", "bundling", "rendering"].includes(j.status),
@@ -265,10 +280,22 @@ export const Dashboard: React.FC<Props> = ({
                   </div>
                 ))}
               </div>
-              <a href="#/new" className="btn-primary mt-8 !px-6 !py-3">
-                <Plus className="h-4 w-4" strokeWidth={3} />
-                Buat Project Video Baru
-              </a>
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <a href="#/new" className="btn-primary !px-6 !py-3">
+                  <Plus className="h-4 w-4" strokeWidth={3} />
+                  Buat Project Video Baru
+                </a>
+                <button type="button" onClick={handleSeedExample} disabled={seeding} className="btn-violet !px-5 !py-3">
+                  {seeding ? (
+                    <><Loader2 className="h-4 w-4 animate-spin" /> Memuat contoh...</>
+                  ) : (
+                    <><Sparkles className="h-4 w-4" /> Muat Project Contoh #01</>
+                  )}
+                </button>
+              </div>
+              <p className="mt-3 text-xs text-slate-500">
+                Project Contoh #01: <em>"Kenapa Jendela Pesawat Tidak Boleh Kotak?"</em> — naskah 12 scene + prompt Google Flow siap pakai.
+              </p>
             </div>
           </div>
         ) : (

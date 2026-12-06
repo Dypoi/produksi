@@ -214,6 +214,8 @@ export const api = {
     request<{ ok: boolean }>(`/api/projects/${encodeURIComponent(id)}`, { method: "DELETE" }),
   duplicateProject: (id: string) =>
     request<StudioProject>(`/api/projects/${encodeURIComponent(id)}/duplicate`, { method: "POST" }),
+  seedExampleProject: () =>
+    request<StudioProject>("/api/projects/seed-example", { method: "POST" }),
   getTimeline: (id: string) =>
     request<{ timeline: Timeline; scenes: SceneDraft[] }>(`/api/projects/${encodeURIComponent(id)}/timeline`),
   getPrompts: (id: string, withSubject = false) =>
