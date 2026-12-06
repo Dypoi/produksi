@@ -1,3 +1,13 @@
+> [!IMPORTANT]
+> **REFERENSI HISTORIS UPSTREAM — BUKAN ATURAN AKTIF.**
+> Folder `skill/` ini diwarisi dari template asal (`ancisaltylayty/2d-in-3d-animation-agent`) sebagai referensi teknis mesin 3D & DSP.
+> Untuk **Studio Produksi (`Dypoi/produksi`)**, aturan yang berlaku adalah `README.md` dan `GUIDELINES.md` di root:
+> output video **wajib mendukung caption + narasi + SFX**, mendukung **Bahasa Indonesia** & bahasa lain,
+> mendukung **landscape 16:9 & potret 9:16**, dan seluruh data project disimpan di `data/`, `public/projects/`, dan `out/` (bukan `~/bridge-short` atau `/tmp`).
+> Abaikan aturan lama seperti "No captions", "English only", atau penyimpanan di luar repo.
+
+---
+
 # Claude Animated Shorts
 
 The free Claude skill from the video **"How to Make Viral Animated Shorts Using Claude (Full Workflow)"**.

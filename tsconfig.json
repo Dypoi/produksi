@@ -6,7 +6,15 @@
     "jsx": "react-jsx",
     "strict": true,
     "skipLibCheck": true,
-    "noEmit": true
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "paths": {
+      "@/*": ["./web/*"],
+      "@engine/*": ["./src/*"]
+    }
   },
-  "include": ["src"]
+  "include": ["src", "web", "vite.config.ts"]
 }

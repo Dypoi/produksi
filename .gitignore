@@ -7,17 +7,22 @@ node_modules/
 out/
 build/
 dist/
+web-dist/
 .remotion/
+.remotion-tmp/
 *.tmp
-D:/remotion-tmp/
-C:/remotion-tmp/
 
-# Rendered media & large wav files (keep repository lightweight < 30 MB)
+# Rendered media & large wav files (keep repository lightweight)
 public/*_mix.wav
 public/_*
-out/**/*.mp4
-out/**/*.webm
-out/**/*.jpg
+
+# USER DATA — JANGAN PERNAH DI-TRACK GIT (aman saat Cek Pembaruan / git pull)
+data/
+!data/.gitkeep
+public/projects/
+.env
+.env.local
+.env.*.local
 
 # Python cache & virtual environments
 __pycache__/
@@ -28,6 +33,7 @@ env/
 venv/
 
 # Logs & OS artifacts
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

@@ -21,7 +21,7 @@ import { LensBlur, GrainEffect } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
 import { Kit } from "./build";
 import { TOTAL, SHOTS, FLASH_AT, layersAt, dofAt } from "./story";
-import { SahamCaptionOverlay } from "./SahamCaptionOverlay";
+import { SahamCaptionOverlay } from "./TemplateCaptionOverlay";
 
 export const SAHAM_FRAMES = TOTAL;
 

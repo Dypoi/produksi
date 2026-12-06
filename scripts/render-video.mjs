@@ -2,16 +2,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { bundle } from "@remotion/bundler";
 import { renderMedia, selectComposition } from "@remotion/renderer";
+import { findSystemChrome, getChromiumOptions, setupRenderTempEnv } from "../server/browser.mjs";
 
-const remTmp = process.env.REMOTION_TMP || "D:/remotion-tmp";
-fs.mkdirSync(remTmp, { recursive: true });
-process.env.TEMP = process.env.TMP = process.env.REMOTION_TMP = remTmp;
+setupRenderTempEnv(path.resolve(".remotion-tmp"));
 
 const outputLocation = path.resolve(process.argv[2] || "out/demo/Demo_Video_Final.mp4");
 fs.mkdirSync(path.dirname(outputLocation), { recursive: true });
 
-const browserExecutable = "C:/Program Files/Google/Chrome/Application/chrome.exe";
-const chromiumOptions = { gl: "angle" };
+const browserExecutable = findSystemChrome();
+const chromiumOptions = getChromiumOptions();
 
 console.log("Bundling DemoShort with Remotion...");
 const serveUrl = await bundle({
@@ -23,7 +22,7 @@ console.log("Selecting composition DemoShort...");
 const composition = await selectComposition({
   serveUrl,
   id: "DemoShort",
-  browserExecutable,
+  ...(browserExecutable ? { browserExecutable } : {}),
   chromiumOptions,
 });
 
@@ -36,7 +35,7 @@ await renderMedia({
   outputLocation,
   crf: 18,
   concurrency: 2,
-  browserExecutable,
+  ...(browserExecutable ? { browserExecutable } : {}),
   chromiumOptions,
   timeoutInMilliseconds: 600000,
   onProgress: ({ renderedFrames, encodedFrames, progress }) => {

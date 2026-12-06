@@ -1,119 +1,62 @@
-# Catatan Evaluasi dan Feedback Standar Mutu Animasi 2D-in-3D
+# Panduan Mutu Visual & Arsitektur — Studio Produksi 2D-in-3D
 
-Dokumen ini merupakan panduan baku standar mutu, protokol pemilihan model AI, arsitektur, dan alur kerja untuk pembuatan video animasi 2D-in-3D (Remotion + Three.js + Comic Billboards).
+Dokumen ini adalah panduan teknis dan artistik untuk menjaga kualitas video yang dihasilkan **Studio Produksi** (Remotion 4 + Three.js + gambar Google Flow + TTS + DSP Audio).
 
----
-
-## 0. ATURAN MUTLAK PEMILIHAN MODEL AI (ARGON vs FLASH) — WAJIB DIPATUHI!
-
-> [!CAUTION]
-> **JANGAN PERNAH MENGGUNAKAN MODEL FLASH UNTUK MERANCANG 3D, MENULIS KODE VISUAL/KAMERA, ATAU MERENDER PREVIEW/STILLS TANPA PERSETUJUAN!**
-> Pengalaman sesi sebelumnya membuktikan bahwa penggunaan model **Flash** untuk pembuatan aset 3D, penataan kamera 9:16, dan *staging* karakter menghasilkan kualitas visual yang buruk (karakter terpotong/clipping menembus objek, melayang, komposisi kaku, dan tidak sinematik).
-
-### Protokol Wajib Setiap Sesi Baru:
-1. **Selalu Sebutkan Model untuk Setiap Fase** di awal percakapan dan di setiap pergantian fase (**HARUS** menyebutkan secara eksplisit apakah fase tersebut memakai **ARGON** atau **Flash**).
-2. **STOP Sebelum Memulai Pekerjaan yang Membutuhkan ARGON:**
-   - Jika saat ini sesi sedang berjalan menggunakan **Flash**, agen **DILARANG KERAS** langsung menulis kode 3D (`build.ts`, `world.ts`, `cast.ts`, `story.ts`, `toon.ts`) atau menjalankan render preview!
-   - Agen **WAJIB BERHENTI (STOP)** terlebih dahulu dan meminta pengguna mengganti model ke **ARGON** di menu *Model Selection*.
-3. **Pembagian Tugas Model per Fase:**
-
-| Fase / Tugas | Model Wajib | Alasan & Aturan Eksekusi |
-| :--- | :---: | :--- |
-| **Persiapan Awal** (Baca file, ekstrak JSON/SRT, cek durasi audio) | **Flash** / **ARGON** | Tugas administratif ringan. Jika masih di Flash, **WAJIB STOP** setelah selesai dan minta pindah ke **ARGON** sebelum masuk Fase 1. |
-| **FASE 1: Look-dev Hero Stills** (Konsep 3D, `build.ts`, `toon.ts`, `lights.ts`, kamera, & render Hero Stills) | **WAJIB ARGON** | Butuh penalaran spasial 3D presisi tinggi, arah artistik, anti-clipping, dan komposisi 9:16. **DILARANG dikerjakan dengan Flash.** |
-| **FASE 2: Motion & Beat Preview (1–3 Detik)** (Koreografi kamera, animasi karakter per beat, sync kata, & render cuplikan 1–3 dtk) | **WAJIB ARGON** | Butuh *timing* komedi/reaksi karakter, kehalusan kurva kamera, dan evaluasi gerakan. **DILARANG dikerjakan dengan Flash.** |
-| **FASE 3: Full Final Render & Muxing** (Menjalankan command CLI render full video MP4 setelah seluruh kode 100% dikunci di Fase 2) | **Flash** *(Hemat)* | Karena seluruh kode 3D & animasi sudah dikunci oleh ARGON di Fase 1 & 2, eksekusi command terminal render penuh dapat diserahkan ke **Flash** agar hemat kuota. **Agen wajib memberi tahu pengguna untuk pindah ke Flash sebelum render final dimulai.** |
+> **Kebutuhan produk utama:** setiap video final mendukung **caption kinetik + narasi (voiceover) + SFX/musik**, format **landscape 16:9 (1920×1080)** maupun **potret 9:16 (1080×1920)**, bahasa **Indonesia** (serta bahasa lain sesuai pilihan pengguna), dan alur aset dari **Google Flow** dengan banyak gambar per project.
 
 ---
 
-## 1. Empat Kaidah Emas (The 4 Golden Rules)
+## 1. Empat Kaidah Emas Visual (The 4 Golden Rules)
 
-Setiap scene / beat animasi wajib mengimplementasikan 4 kaidah ini:
+1. **Grounding Fisik (Anti-Melayang & Anti-Clipping)**
+   - Gambar full-frame ditempatkan sebagai **backdrop frustum-cover** di belakang panggung (`z = -4.3`) yang diproyeksikan tepat ke pusat sinar pandang kamera agar seluruh layar tertutup tanpa pinggiran kosong.
+   - PNG transparan ditempatkan sebagai **billboard 2.5D** yang berpijak di lantai panggung (`floorY`), memiliki **bayangan kontak elips** (`blob shadow`), dan ikut menerima/membayangkan cahaya directional.
+   - Jaga ukuran karakter/properti proporsional terhadap skala manusia & meja/panggung.
 
-1. **Grounding Fisik:**
-   - Karakter atau objek **TIDAK BOLEH** melayang tanpa konteks di ruang hampa/kosong, dan **TIDAK BOLEH** *clipping* (menembus kasur/meja/dinding).
-   - Wajib ada tumpuan fisik yang jelas: lantai kamar kos, ubin, meja kerja, kasur, bingkai pintu/jendela, dinding bertekstur, jalanan, trotoar, dsb.
+2. **Motivated Lighting (Pencahayaan Berdasar Sumber Nyata)**
+   - Setiap scene memakai preset cahaya di `src/videos/*/lights.ts` (`golden`, `night`, `neon`, `daylight`, `dramatic`, dll.) dengan HemisphereLight + DirectionalLight bercahaya bayangan + rim separation agar karakter 2D terpisah jelas dari latar 3D.
+   - Pertahankan warna asli gambar Google Flow: `post.gradeStrength` default rendah (`0.35`) agar color grading tidak merusak konsistensi warna antar-gambar Flow.
 
-2. **Motivated Lighting (Pencahayaan Berdasar Sumber Nyata):**
-   - Cahaya harus berasal dari sumber nyata di dalam scene:
-     - Lampu bohlam kuning gantung (warm incandescent),
-     - Neon TL / LED tube putih/kebiruan,
-     - Monitor glow / smartphone screen glow di malam hari,
-     - Sinar matahari terik siang atau golden hour yang masuk lewat jendela / ventilasi,
-     - Strong rim light untuk memisahkan karakter 2D dari latar 3D.
-   - Kontras gelap-terang harus dramatis (dramatic chiaroscuro & shadow falloff).
+3. **Konsistensi Karakter & Aset Google Flow**
+   - Selalu isi **deskripsi konsistensi karakter** (`characterConsistency`) di Langkah 2 sebelum menyalin prompt ke Google Flow.
+   - Gunakan prompt **latar full-frame** untuk ruang/lingkungan dan prompt **subjek PNG transparan** untuk karakter/properti yang butuh parallax & bayangan 2.5D.
+   - Jangan mengubah palet warna atau gaya garis antar-scene dalam satu project.
 
-3. **Aksi Karakter Nyata (Physical Comic Character Interaction):**
-   - Karakter komik (2D bean-head billboards) wajib berinteraksi fisik secara nyata dengan lingkungannya:
-     - Duduk di kasur atau kursi,
-     - Menghitung lembaran uang / kalkulator / laptop,
-     - Membuka pintu kamar, memegang kunci kos,
-     - Menunjuk maket/denah kos-kosan,
-     - Memegang cangkir kopi, memegang sapu, menyemprot nyamuk, dsb.
-   - Ekspresi wajah dan gestur tubuh harus reaktif terhadap narasi.
-
-4. **Kamera Engaging & Dinamis:**
-   - Kamera **TIDAK BOLEH** statis atau diam.
-   - Setiap beat wajib memiliki pergerakan kamera terencana:
-     - Push-in dramatis (dolly in),
-     - Orbit subtle mengelilingi karakter/objek,
-     - Dutch tilt / crane move,
-     - Parallax motion kuat antara foreground props, karakter, dan background 3D.
+4. **Kamera Engaging & Dinamis**
+   - Kamera tidak statis: gunakan preset di `src/project/camera.ts` (`push-in`, `pull-out`, `orbit`, `crane`, `whip-pan`, `macro-insert`, dll.).
+   - Timeline otomatis memecah adegan panjang menjadi **sub-shot**, memberi **camera kick 7 frame** pada punchline/angka penting, dan **flash transition** saat pergantian kontras.
+   - Jaga caption dalam safe area bawah potret (tidak tertutup UI TikTok/Reels/Shorts).
 
 ---
 
-## 2. Arsitektur Modular (Ref: `src/videos/farthest/`)
+## 2. Arsitektur Kode Aktif
 
-Struktur folder proyek video (`src/videos/<nama_proyek>/`):
-- `Bridge.tsx`: Entry point komposisi Remotion, Three.js canvas setup, post-processing stack (Ink, Lens Blur / DoF, Bloom, Color Grading).
-- `story.ts`: Definisi shot/beat timeline (frames, kamera, lighting, timing suara dari JSON/SRT).
-- `world.ts`: Lingkungan 3D utama, sky/ceiling, dinding, lantai, pencahayaan global/lokal, visual effects.
-- `build.ts`: Model 3D prosedural & perabot detail (tanpa mengambang, proporsi skala manusia akurat).
-- `cast.ts`: Karakter 2D bean-head billboard, props, ekspresi, dan pose dinamis yang terintegrasi dengan pencahayaan (`cardshade.ts`).
-- `toon.ts`: Canvas2D procedural vector rendering untuk karakter bergaya komik.
-- `lights.ts` & `shade.ts`: Setup directional light, point light, two-tone cel shading.
-- `CaptionsOnly.tsx`: Dynamic kinetic subtitles/captions (individual comic chips, active word highlight `#ffd43b`, synced to word JSON).
-
----
-
-## 3. Alur Checkpoint Bertahap (WAJIB STOP UNTUK APPROVAL)
-
-- **FASE 1 (Look-dev Hero Stills) — [WAJIB MODEL: ARGON]:**
-  - Buat konsep 3D dan render still frame / screenshot adegan kunci.
-  - Evaluasi sendiri (self-check) setiap gambar: pastikan tidak ada karakter *clipping* menembus meja/kasur, tidak ada yang terpotong kamera, dan pencahayaan dramatis.
-  - Tampilkan still preview kepada pengguna.
-  - **STOP & TUNGGU PERSETUJUAN** mengenai gaya visual, proporsi, pencahayaan, dan palet warna.
-
-- **FASE 2 (Motion & Beat Preview 1–3 Detik) — [WAJIB MODEL: ARGON]:**
-  - Setelah Fase 1 disetujui, rancang staging dan animasi per beat.
-  - Render cuplikan video pendek (1–3 detik) per adegan utama.
-  - **STOP & TUNGGU PERSETUJUAN** untuk me-review gerakan karakter, pencahayaan bergerak, dan dinamika kamera.
-
-- **FASE 3 (Full Final Render) — [BOLEH MODEL: FLASH (Hemat)]:**
-  - **STOP & BERI TAHU PENGGUNA** bahwa seluruh kode visual sudah terkunci dan pengguna dapat beralih ke model **Flash** sebelum proses *full render* dimulai.
-  - Render keseluruhan video secara penuh (1080x1920 / 1440x2560 2K vertical MP4) dengan audio voiceover & background mix.
+- **`src/project/timeline.ts`** — `buildTimeline(project)`, pembagian scene & sub-shot, pemetaan gambar otomatis (`assignImagesToScenes`), timing kata → `captionChunks`, jadwal `sfxEvents`, ekspor `buildSrt`.
+- **`src/project/prompts.ts`** — pembangun blok gaya visual, blok konsistensi karakter, dan prompt per scene untuk Google Flow.
+- **`src/project/camera.ts`** — koreografi kamera prosedural per sub-shot untuk 16:9 & 9:16.
+- **`src/project/ImageWorld.ts`** — panggung 3D, sky dome, pencahayaan, backdrop frustum-cover, cutout 2.5D + bayangan kontak, foreground parallax, comic host opsional.
+- **`src/project/ProjectVideo.tsx`** — komposisi utama (`ThreeCanvas` → Ink → LensBlur/DoF → Bloom → ToneMapping → Color Grade), flash overlay, audio (`mixUrl ?? voice.audioUrl`), dan `ProjectCaptions`.
+- **`src/videos/`** — pustaka shader & material prosedural (`ink`, `lensblur`, `grade`, `cardshade`, `lights`, `world`, `toon`).
+- **`scripts/build_mix.py`** — DSP SFX + musik prosedural + sidechain ducking + normalisasi loudness EBU R128 (`-15 LUFS`, True Peak aman di bawah `-1.5 dBTP`).
+- **`scripts/tts_engine.py`** — TTS Edge/ElevenLabs/OpenAI/Google/lokal + word boundary timings.
+- **`server/` & `scripts/render-worker.mjs`** — REST API, antrean render terisolasi via child process, Cek Pembaruan (`git pull`), dan kesehatan sistem.
+- **`web/`** — Dashboard React + Tailwind berbahasa Indonesia (6 langkah Studio + Live Preview).
 
 ---
 
-## 4. Standar Mutu Unggulan (Gold Benchmark Pelajaran Proyek Kos-Kosan)
+## 3. Standar Audio & Caption
 
-Proyek video *"Kenapa Bisnis Kos-Kosan Sering Rugi?"* menjadi standar acuan mutu terbaik (*gold benchmark*) untuk seluruh proyek berikutnya. Terapkan poin-poin berikut di setiap sesi baru:
+- **Caption wajib sinkron ke timing kata** bila provider TTS memberi word boundaries (Edge/ElevenLabs/Google); untuk rekaman upload/OpenAI, timing kata diestimasi merata mengikuti durasi audio.
+- **Chunk caption** 1–2 kata (dapat diatur 1–4), gaya default **Comic Stroke** Poppins 900 putih dengan outline hitam tegas + micro-pop, atau **Highlight Kata Aktif** (`#ffd43b`).
+- **Selalu ekspor `captions.srt`** di samping MP4 final.
+- **SFX** ditempatkan tepat pada frame transisi/kick/sub-shot; **musik di-ducking -7 dB** dan **SFX -2 dB** ketika narasi aktif.
+- **Master akhir** stereo 48 kHz 24-bit WAV → AAC 192 kbps di MP4, target default **-15 LUFS**.
 
-### A. Koreografi Kamera Multi-Angle per Beat (Ref: `skill/references/sheets`)
-- **Jangan gunakan satu kamera statis untuk satu adegan panjang:** Dalam 1 shot berdurasi 4–6 detik, pecah menjadi 2–3 sub-angle dinamis (contoh: *Medium shot* saat bicara -> *Insert macro close-up* pada layar HP/kalkulator -> *Dutch tilt push-in* saat kaget).
-- **Camera Kicks & Visual Impact:** Berikan entakan kamera instan (`kick` / screen shake) pada kata-kata pukulan (*punchline* seperti omzet besar, cicilan bank, biaya tak terduga).
-- **Transisi White Flash:** Gunakan flash putih 3–5 frame saat ada pergantian realitas/kontras mendadak (misal: dari mimpi manis keuntungan ke kenyataan pahit sepi penyewa).
+---
 
-### B. Lingkungan 3D Spesifik (Dedicated Sets) untuk Setiap Mood
-- Jangan menggunakan ruangan yang sama untuk karakter/situasi yang memiliki atmosfer berbeda.
-- Jika ada karakter mistis, misterius, atau unik (misal: Kuntilanak, debt collector, dsb.), buatkan set 3D tersendiri dengan material dan pencahayaan yang kontras (misal: wallpaper terkelupas, ranjang kuno empat tiang, lampu ungu remang, jendela berpalang kayu).
+## 4. Keamanan Data & Render
 
-### C. Layout Teks & Comic Badges Bebas Potong (Safe Margin 9:16)
-- **Auto-Fit Text Loop:** Setiap kali menggambar teks di canvas billboard/badge (`toon.ts` / `cast.ts`), wajib gunakan loop pengukuran `ctx.measureText()` untuk otomatis mengecilkan ukuran font jika teks terlalu panjang, sehingga tidak pernah melebihi batas kotak.
-- **Batas Horizontal Aman:** Di kamera vertikal 9:16, jangan meletakkan papan 3D melebihi lebar `1.8m` (center di `x = 0`). Seluruh badge komik harus berada di area sentral (`x` antara `-0.2` hingga `+0.25`).
-- **Kebijakan Auto-Captions:** Utamakan kejernihan visual dan ekspresi karakter. Jika auto-caption dirasa menutupi elemen penting panggung 3D, gunakan sistem badge komik selektif (*punchline badges*) alih-alih subtitle kata-per-kata yang padat.
-
-### D. Tata Suara Prosedural & Desain Audio Terpadu
-- **Multi-layer SFX:** Setiap aksi visual (koin berjatuhan, pengetikan kalkulator, dengungan serangga, tawa hantu, whoosh kamera cepat) wajib memiliki efek suara yang sinkron dengan frame visual.
-- **Audio Mastering:** Master audio (`kosan_mix.wav`) harus di-ducking secara otomatis saat vokal terdengar, dan dinormalisasi pada level `-14.0` hingga `-15.0 LUFS` dengan *True Peak* aman di bawah `-1.5 dBTP`.
-
+- Data pengguna HANYA disimpan di `data/`, `public/projects/`, `out/`, dan `.env` — semuanya **wajib tetap ada di `.gitignore`** agar `git pull` (Cek Pembaruan) tidak pernah menghapus project pengguna.
+- Render berat dijalankan di `scripts/render-worker.mjs` (child process) — jangan menjalankan bundling/Chromium langsung di event loop utama Express.
+- Selalu bersihkan folder `.remotion-tmp/pub-<jobId>` dan `.remotion-tmp/bundle-<jobId>` setelah render selesai, gagal, atau dibatalkan.
+- Jangan meng-hardcode path Windows (`D:/...`, `C:/Program Files/...`); gunakan helper lintas-platform di `server/paths.mjs` & `server/browser.mjs`.
