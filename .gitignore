@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Remotion & Media Render Outputs
+out/
+build/
+dist/
+web-dist/
+.remotion/
+.remotion-tmp/
+*.tmp
+
+# Rendered media & large wav files (keep repository lightweight)
+public/*_mix.wav
+public/_*
+
+# USER DATA — JANGAN PERNAH DI-TRACK GIT (aman saat Cek Pembaruan / git pull)
+data/
+!data/.gitkeep
+public/projects/
+.env
+.env.local
+.env.*.local
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE & Editor folders
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
